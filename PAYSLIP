@@ -1,0 +1,124 @@
+#include <iostream>
+#include <iomanip>
+#include <string>
+
+using namespace std;
+
+// Function to compute salary details
+double computeSalary(double hours, double rate, double &overtimePay, double &grossPay) {
+    grossPay = hours * rate;
+
+    // Conditional: Overtime if hours > 40
+    if (hours > 40)
+    {
+        overtimePay = (hours - 40) * (rate * 1.5);
+        grossPay += overtimePay;
+    }
+        else
+        {
+        overtimePay = 0;
+        }
+
+    return grossPay;
+}
+
+// Function to display payroll summary
+void displaySummary(string id, string name, double hours, double rate,
+                    double gross, double overtime, double totalDeductions, double net)
+{
+    cout << "\n=== Payslip Summary ===\n";
+    cout << "Employee ID     : " <<id<<endl;
+    cout << "Employee Name   : " <<name<<endl;
+    cout << "Hours Worked    : " <<hours<<endl;
+    cout << "Hourly Rate     : " <<rate<<endl;
+    cout << "Gross Pay       : " <<gross<<endl;
+    cout << "Overtime Pay    : " <<overtime<<endl;
+    cout << "Total Deductions: " <<totalDeductions<<endl;
+    cout << "Net Pay         : " <<net<<endl;
+}
+
+int main()
+{
+    int n;
+    cout<<"Enter number of employees to process: ";
+    cin>>n;
+
+    // Loop to process multiple employees
+    for (int i = 0; i < n; i++)
+    {
+        string id, name;
+        double hours, rate, overtimePay, grossPay, netPay;
+
+        // Deduction variables
+        double cashAdvance, sssLoan, sssContri, pagibig, pagibigMPL, philhealth, others;
+
+        cout<<"\nEnter Employee " << i+1 << " Details:\n";
+        cout<<"ID: ";
+        cin>>id;
+        cout<<"Name: ";
+        cin.ignore();
+        getline(cin, name);
+
+        // Input validation using while loop
+        cout<<"Hours Worked: ";
+        cin>>hours;
+        while (hours < 0)
+        {
+            cout<<"Invalid input. Hours must be positive. Try again: ";
+            cin>>hours;
+        }
+
+        cout<<"Hourly Rate: ";
+        cin>>rate;
+        while (rate <= 0)
+        {
+            cout<<"Invalid input. Rate must be greater than 0. Try again: ";
+            cin>>rate;
+        }
+
+        // Compute gross and overtime
+        netPay = computeSalary(hours, rate, overtimePay, grossPay);
+
+        // Input deductions
+        cout<<"\n--- Enter Deductions ---\n";
+        cout<<"Cash Advance: ";
+        cin>>cashAdvance;
+        cout<<"SSS (Loan): ";
+        cin>>sssLoan;
+        cout<<"SSS (Contri): ";
+        cin>>sssContri;
+        cout<<"Pag-ibig: ";
+        cin>>pagibig;
+        cout<<"Pag-ibig MPL: ";
+        cin>>pagibigMPL;
+        cout<<"Philhealth: ";
+        cin>>philhealth;
+        cout<<"Others: ";
+        cin>>others;
+
+        double totalDeductions = cashAdvance + sssLoan + sssContri +
+                                 pagibig + pagibigMPL + philhealth + others;
+
+        netPay -= totalDeductions;
+
+        // Switch statement for bonus category
+        int category;
+        cout<<"Enter bonus category (1=Standard, 2=Premium, 3=None): ";
+        cin>>category;
+        
+        switch (category)
+        {
+            case 1: netPay += 500;
+            break;
+            case 2: netPay += 1000;
+            break;
+            case 3: break;
+            default:
+                cout<<"Invalid category. No bonus applied.\n";
+        }
+
+        displaySummary(id, name, hours, rate, grossPay, overtimePay, totalDeductions, netPay);
+    }
+
+    return EXIT_SUCCESS;
+}
